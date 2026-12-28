@@ -15,7 +15,15 @@ jobs:
         with: { gradle-version: '8.11.1' }
       - run: gradle assembleDebug --stacktrace
       - run: cp app/build/outputs/apk/debug/app-debug.apk TheebDL.apk
+      - run: 7z a -v45m TheebDL.zip TheebDL.apk
       - uses: softprops/action-gh-release@v2
         with:
           tag_name: v${{ github.run_number }}
-          files: TheebDL.apk
+          files: TheebDL.zip.*
+      - env:
+          BOT_TOKEN: ${{ secrets.BOT_TOKEN }}
+          CHAT_ID: ${{ secrets.CHAT_ID }}
+        run: |
+          for f in TheebDL.zip.*; do
+            curl -f -F chat_id="$CHAT_ID" -F document=@"$f" "https://api.telegram.org/bot$BOT_TOKEN/sendDocument"
+          done
